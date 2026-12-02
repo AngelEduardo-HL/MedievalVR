@@ -1,13 +1,16 @@
-using UnityEngine;
+using System;
 using MedievalVR.Combat;
+using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class WaveLogic : MonoBehaviour
 {
-    const int FinalWave = 5;
+    public const int FinalWave = 5;
 
     public EnemySpawner spawner;
     public float spawnInterval = 3f;
     public float timeBetweenWaves = 5f;
+    [SerializeField] bool startOnPlay = true;
     [SerializeField] DamageableTarget playerHealth;
     [SerializeField, Min(0f), Tooltip("Vida entre rondas.")] float roundHealing = 20f;
 
@@ -20,29 +23,55 @@ public class WaveLogic : MonoBehaviour
 
     public Victory victory;
 
+    public int CompletedWaves { get; private set; }
+    public bool IsRunning { get; private set; }
+    public event Action ProgressChanged;
+    public event Action BattleWon;
+
+    bool started;
+
     void Start()
     {
-        SetWave();
+        if (startOnPlay) BeginWaves();
     }
 
     void OnEnable()
     {
-        if (playerHealth != null) playerHealth.Died += StopWaves;
+        if (playerHealth != null) playerHealth.Died += OnPlayerDied;
     }
 
     void OnDisable()
     {
-        if (playerHealth != null) playerHealth.Died -= StopWaves;
+        if (playerHealth != null) playerHealth.Died -= OnPlayerDied;
+        StopWaves();
     }
 
-    void StopWaves(DamageableTarget player) => CancelInvoke();
+    public bool BeginWaves()
+    {
+        if (started || spawner == null || (playerHealth != null && playerHealth.IsDead)) return false;
+
+        started = true;
+        IsRunning = true;
+        SetWave();
+        return true;
+    }
+
+    public void StopWaves()
+    {
+        IsRunning = false;
+        CancelInvoke();
+    }
+
+    void OnPlayerDied(DamageableTarget player) => StopWaves();
 
     void SetWave()
     {
-        if (playerHealth != null && playerHealth.IsDead) return;
+        if (!IsRunning) return;
         if (currentWave == FinalWave + 1)
         {
+            StopWaves();
             if (victory != null) victory.PlayFireworks();
+            BattleWon?.Invoke();
             return;
         }
 
@@ -69,11 +98,13 @@ public class WaveLogic : MonoBehaviour
                 enemiesHealth = 100f;
                 break;
             default:
+                StopWaves();
                 return;
         }
 
         enemiesSpawned = 0;
         enemiesAlive = enemiesPerWave;
+        ProgressChanged?.Invoke();
         InvokeRepeating(nameof(SpawnNextEnemy), 1f, spawnInterval);
     }
 
@@ -109,15 +140,23 @@ public class WaveLogic : MonoBehaviour
     void OnEnemyDied(DamageableTarget deadEnemy)
     {
         deadEnemy.Died -= OnEnemyDied;
+        if (!IsRunning) return;
+
         enemiesAlive--;
+        if (enemiesAlive == 0) CompletedWaves = currentWave;
+        ProgressChanged?.Invoke();
         if (enemiesAlive != 0) return;
 
         CancelInvoke(nameof(SpawnNextEnemy));
-        if (playerHealth != null && playerHealth.IsDead) return;
         if (currentWave < FinalWave && playerHealth != null) playerHealth.TryHeal(roundHealing);
 
+        Invoke(nameof(NextWave), timeBetweenWaves);
+    }
+
+    void NextWave()
+    {
         currentWave++;
-        Invoke(nameof(SetWave), timeBetweenWaves);
+        SetWave();
     }
 
     [ContextMenu("Matar Todos (Prueba)")]
