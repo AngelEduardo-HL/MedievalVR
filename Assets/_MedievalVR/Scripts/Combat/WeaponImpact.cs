@@ -4,7 +4,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace MedievalVR.Combat
 {
-    public enum EquipmentKind { Other, BeltWeapon, Bow, Arrow, Shield }
+    public enum EquipmentKind { Other, MeleeWeapon, Bow, Arrow, Shield }
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody))]
