@@ -621,6 +621,7 @@ GameObject:
   - component: {fileID: 8595064538727512706}
   - component: {fileID: 5965661683804114057}
   - component: {fileID: 629204143696935553}
+  - component: {fileID: 4271192082932700599}
   m_Layer: 0
   m_Name: EnemyOldMan
   m_TagString: Untagged
@@ -686,6 +687,8 @@ MonoBehaviour:
   stopDistance: 2
   separationRadius: 1.2
   separationForce: 2
+  attackDamage: 12
+  hitPoint: 0.45
 --- !u!64 &3360714839922187463
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -725,6 +728,7 @@ MonoBehaviour:
   minimumImpactSpeed: 0.5
   sameObjectHitCooldown: 0.25
   destroyOnDeath: 0
+  receiveCollisionDamage: 1
   targetRenderer: {fileID: 4067769721026721524}
   hitFlashDuration: 0.08
   currentHealth: 100
@@ -787,6 +791,21 @@ MonoBehaviour:
   scorePoints: {fileID: 1036270865178573829}
   healthText: {fileID: 1541144535299928305}
   healthDrop: {fileID: 6928884200398554929, guid: ff15e6e47b3f5d54394808c0bf17afa5, type: 3}
+  scoreValue: 10
+  healthDropChance: 30
+--- !u!114 &4271192082932700599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2463176769717680691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447a182851261d346a617aaae6d0672a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamagePopUpGenerator
+  prefab: {fileID: 4952147411348811049, guid: 042ff95b0b66a244ea9210c17ef4a861, type: 3}
 --- !u!1 &2518099980878712591
 GameObject:
   m_ObjectHideFlags: 0

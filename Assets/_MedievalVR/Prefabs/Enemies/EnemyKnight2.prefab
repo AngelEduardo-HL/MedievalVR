@@ -765,6 +765,7 @@ GameObject:
   - component: {fileID: -625037001505719711}
   - component: {fileID: 5433687504823744623}
   - component: {fileID: 2936509807717949557}
+  - component: {fileID: 594518856059097887}
   m_Layer: 0
   m_Name: EnemyKnight2
   m_TagString: Untagged
@@ -830,6 +831,8 @@ MonoBehaviour:
   stopDistance: 2
   separationRadius: 1.2
   separationForce: 2
+  attackDamage: 12
+  hitPoint: 0.45
 --- !u!64 &6696870152608234498
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -869,6 +872,7 @@ MonoBehaviour:
   minimumImpactSpeed: 0.5
   sameObjectHitCooldown: 0.25
   destroyOnDeath: 0
+  receiveCollisionDamage: 1
   targetRenderer: {fileID: 8406762227719461428}
   hitFlashDuration: 0.08
   currentHealth: 100
@@ -933,6 +937,21 @@ MonoBehaviour:
   scorePoints: {fileID: 6473805050611884742}
   healthText: {fileID: 2350407036377694253}
   healthDrop: {fileID: 6928884200398554929, guid: ff15e6e47b3f5d54394808c0bf17afa5, type: 3}
+  scoreValue: 25
+  healthDropChance: 30
+--- !u!114 &594518856059097887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526368494481069449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447a182851261d346a617aaae6d0672a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamagePopUpGenerator
+  prefab: {fileID: 4952147411348811049, guid: 042ff95b0b66a244ea9210c17ef4a861, type: 3}
 --- !u!1 &3567066251297388654
 GameObject:
   m_ObjectHideFlags: 0
