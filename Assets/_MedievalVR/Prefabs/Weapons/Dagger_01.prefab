@@ -366,6 +366,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MedievalVR.Combat.WeaponImpact
   baseDamage: 15
+  minimumImpactSpeed: 1.5
+  equipmentKind: 1
 --- !u!1 &4051422335480523798
 GameObject:
   m_ObjectHideFlags: 0

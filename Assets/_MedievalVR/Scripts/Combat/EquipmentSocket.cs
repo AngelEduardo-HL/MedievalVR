@@ -19,9 +19,11 @@ namespace MedievalVR.Combat
 
         bool Accepts(IXRInteractable interactable)
         {
-            return interactable is XRGrabInteractable grab &&
-                grab.TryGetComponent(out WeaponImpact weapon) && weapon.Kind == Kind &&
-                (!grab.TryGetComponent(out ArrowProjectile arrow) || !arrow.IsFlying);
+            if (interactable is not XRGrabInteractable grab || !grab.TryGetComponent(out WeaponImpact weapon) ||
+                (grab.TryGetComponent(out ArrowProjectile arrow) && arrow.IsFlying))
+                return false;
+
+            return weapon.Kind == Kind || (Kind == EquipmentKind.BeltWeapon && weapon.Kind == EquipmentKind.Shield);
         }
     }
 }

@@ -1,54 +1,40 @@
+using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
-[DisallowMultipleComponent]
+[DisallowMultipleComponent, RequireComponent(typeof(DynamicMoveProvider))]
 public sealed class MovimientoConBrazos : MonoBehaviour, IXRInputValueReader<Vector2>
 {
-    [SerializeField, Range(0.1f, 0.6f)] float umbralBalanceo = 0.22f;
-    [SerializeField, Range(0.7f, 2f)] float balanceoParaCorrer = 1.2f;
+    [SerializeField, Min(.02f), Tooltip("Balanceo mínimo (m/s).")] float umbralBalanceo = .08f;
+    [SerializeField, Min(.1f), Tooltip("Balanceo al correr (m/s).")] float balanceoParaCorrer = .70f;
 
-    const float RecorridoMinimo = 0.05f;
-    const float PausaEntreFases = 0.85f;
-    const float PausaAlInvertir = 0.18f;
+    const float RecorridoMinimo = .018f;
+    const float RecorridoConRitmo = .010f;
+    const float VentanaManos = .17f;
+    const float PausaAlInvertir = .27f;
+    const float SuavizadoVelocidad = .05f;
 
-    DynamicMoveProvider movimiento;
-    XRInputValueReader<Vector2> entradaIzquierda;
+    Transform raiz;
     TrackedPoseDriver visor, manoIzquierda, manoDerecha;
-    Vector3 anteriorIzquierda, anteriorDerecha;
-    Vector2 lectura;
-    int ultimoFrame, faseActual, ultimaFase;
-    bool hayMuestra, hayRitmo;
-    float recorrido, tiempoUltimaFase, tiempoUltimoBalanceo, tiempoUltimaMuestra;
-    float objetivo, intensidad;
+    Vector3 anteriorIzquierda, anteriorDerecha, frenteAnterior;
+    Balanceo izquierda, derecha;
+    int ultimoFrame = -1;
+    int faseActual;
+    bool hayMuestra;
+    float recorridoIzq, recorridoDer, tiempoUltimaPareja, tiempoUltimoImpulso, objetivo, intensidad;
 
     void OnEnable()
     {
-        movimiento = GetComponent<DynamicMoveProvider>();
-        visor = movimiento?.headTransform?.GetComponent<TrackedPoseDriver>();
-        manoIzquierda = movimiento?.leftControllerTransform?.GetComponent<TrackedPoseDriver>();
-        manoDerecha = movimiento?.rightControllerTransform?.GetComponent<TrackedPoseDriver>();
-        entradaIzquierda = movimiento?.leftHandMoveInput;
-
-        if (visor == null || manoIzquierda == null || manoDerecha == null ||
-            entradaIzquierda == null || entradaIzquierda.bypass != null)
-        {
-            Debug.LogWarning("Revisa Dynamic Move Provider en Locomotion/Move.", this);
-            enabled = false;
-            return;
-        }
-
+        var movimiento = GetComponent<DynamicMoveProvider>();
+        raiz = GetComponentInParent<XROrigin>()?.Origin?.transform;
+        visor = movimiento.headTransform?.GetComponent<TrackedPoseDriver>();
+        manoIzquierda = movimiento.leftControllerTransform?.GetComponent<TrackedPoseDriver>();
+        manoDerecha = movimiento.rightControllerTransform?.GetComponent<TrackedPoseDriver>();
         ultimoFrame = -1;
         ReiniciarGesto();
-        entradaIzquierda.bypass = this;
-    }
-
-    void OnDisable()
-    {
-        if (ReferenceEquals(entradaIzquierda?.bypass, this))
-            entradaIzquierda.bypass = null;
     }
 
     Vector2 IXRInputValueReader<Vector2>.ReadValue() => LeerMovimiento();
@@ -61,103 +47,104 @@ public sealed class MovimientoConBrazos : MonoBehaviour, IXRInputValueReader<Vec
 
     Vector2 LeerMovimiento()
     {
+        if (!isActiveAndEnabled) return Vector2.zero;
+
         int frame = Time.frameCount;
-        if (frame == ultimoFrame)
-            return lectura;
-
-        if (frame != ultimoFrame + 1)
-            ReiniciarGesto();
-        ultimoFrame = frame;
-
-        // Dentro del bypass, el lector devuelve el stick original.
-        lectura = entradaIzquierda.ReadValue();
-        if (lectura != Vector2.zero || movimiento.rightHandMoveInput.ReadValue() != Vector2.zero)
+        if (frame != ultimoFrame)
         {
-            ReiniciarGesto();
-            return lectura;
+            if (frame != ultimoFrame + 1) ReiniciarGesto();
+            ultimoFrame = frame;
+            MedirBalanceo();
         }
 
-        lectura = new Vector2(0f, MedirBalanceo());
-        return lectura;
+        return new Vector2(0f, intensidad);
     }
 
-    float MedirBalanceo()
+    void MedirBalanceo()
     {
         float dt = Time.deltaTime;
-        if (dt <= 0f || dt > 0.1f || !TienePosicion(visor) ||
+        if (dt <= 0f || dt > .15f || raiz == null || !TienePosicion(visor) ||
             !TienePosicion(manoIzquierda) || !TienePosicion(manoDerecha))
         {
             ReiniciarGesto();
-            return 0f;
+            return;
         }
 
-        // El visor y los mandos comparten Camera Offset.
-        Vector3 cabeza = visor.transform.localPosition;
-        Vector3 izquierda = manoIzquierda.transform.localPosition - cabeza;
-        Vector3 derecha = manoDerecha.transform.localPosition - cabeza;
-        Vector3 frente = Vector3.ProjectOnPlane(
-            visor.transform.localRotation * Vector3.forward, Vector3.up);
-        Vector3 lateral = Vector3.Cross(Vector3.up, frente.normalized);
-
-        if (frente.sqrMagnitude < 0.04f || izquierda.y > -0.25f || derecha.y > -0.25f ||
-            Vector3.Dot(izquierda, lateral) > -0.10f || Vector3.Dot(derecha, lateral) < 0.10f)
-        {
-            ReiniciarGesto();
-            return 0f;
-        }
-
-        frente.Normalize();
-        float deltaIzquierda = Vector3.Dot(izquierda - anteriorIzquierda, frente);
-        float deltaDerecha = Vector3.Dot(derecha - anteriorDerecha, frente);
-        anteriorIzquierda = izquierda;
-        anteriorDerecha = derecha;
+        Vector3 cabeza = raiz.InverseTransformPoint(visor.transform.position);
+        Vector3 manoIzq = raiz.InverseTransformPoint(manoIzquierda.transform.position) - cabeza;
+        Vector3 manoDer = raiz.InverseTransformPoint(manoDerecha.transform.position) - cabeza;
+        Vector3 frente = Vector3.ProjectOnPlane(raiz.InverseTransformDirection(visor.transform.forward), Vector3.up);
+        frente = frente.sqrMagnitude >= .01f ? frente.normalized : frenteAnterior;
+        Vector3 lateral = Vector3.Cross(Vector3.up, frente);
+        float deltaIzq = Avance(manoIzq, anteriorIzquierda, frente);
+        float deltaDer = Avance(manoDer, anteriorDerecha, frente);
+        anteriorIzquierda = manoIzq;
+        anteriorDerecha = manoDer;
+        frenteAnterior = frente;
 
         if (!hayMuestra)
         {
             hayMuestra = true;
-            return 0f;
+            return;
         }
 
         float ahora = Time.time;
-        float avance = Mathf.Min(Mathf.Abs(deltaIzquierda), Mathf.Abs(deltaDerecha));
-        float rapidez = avance / dt;
-
-        if (deltaIzquierda * deltaDerecha < 0f && rapidez >= umbralBalanceo)
+        if (manoIzq.y <= -.14f && manoDer.y <= -.14f &&
+            Vector3.Dot(manoIzq, lateral) <= -.04f && Vector3.Dot(manoDer, lateral) >= .04f)
         {
-            int fase = deltaIzquierda > 0f ? 1 : -1;
-            if (fase != faseActual || ahora - tiempoUltimaMuestra > 0.12f)
-            {
-                faseActual = fase;
-                recorrido = 0f;
-            }
-
-            tiempoUltimaMuestra = ahora;
-            recorrido += avance;
-            if (fase != ultimaFase && recorrido >= RecorridoMinimo)
-            {
-                hayRitmo = ultimaFase != 0 && ahora - tiempoUltimaFase <= PausaEntreFases;
-                ultimaFase = fase;
-                tiempoUltimaFase = ahora;
-            }
-
-            if (hayRitmo && ahora - tiempoUltimaFase <= PausaEntreFases)
-            {
-                tiempoUltimoBalanceo = ahora;
-                float nivel = Mathf.InverseLerp(umbralBalanceo, balanceoParaCorrer, rapidez);
-                objetivo = Mathf.Lerp(0.28f, 1f, nivel);
-            }
+            float suavizado = 1f - Mathf.Exp(-dt / SuavizadoVelocidad);
+            izquierda.Registrar(deltaIzq, dt, suavizado, umbralBalanceo, ahora);
+            derecha.Registrar(deltaDer, dt, suavizado, umbralBalanceo, ahora);
+            DetectarImpulso(deltaIzq, deltaDer, ahora);
+        }
+        else
+        {
+            izquierda = derecha = default;
+            faseActual = 0;
         }
 
-        float destino = ahora - tiempoUltimoBalanceo <= PausaAlInvertir ? objetivo : 0f;
-        intensidad = Mathf.MoveTowards(intensidad, destino, dt * (destino > 0f ? 2.5f : 7f));
-        return intensidad;
+        float destino = ahora - tiempoUltimoImpulso <= PausaAlInvertir ? objetivo : 0f;
+        intensidad = Mathf.MoveTowards(intensidad, destino, dt * (destino > intensidad ? 5f : 10f));
+    }
+
+    // Compensa los giros de cabeza y del cuerpo al medir el avance de las manos.
+    float Avance(Vector3 actual, Vector3 anterior, Vector3 frente)
+    {
+        float delta = Vector3.Dot(actual - anterior, frente);
+        float relativo = Vector3.Dot(actual, frente) - Vector3.Dot(anterior, frenteAnterior);
+        return delta * relativo > 0f ? Mathf.Sign(delta) * Mathf.Min(Mathf.Abs(delta), Mathf.Abs(relativo)) : 0f;
+    }
+
+    void DetectarImpulso(float deltaIzq, float deltaDer, float ahora)
+    {
+        int fase = izquierda.Sentido;
+        if (fase == 0 || derecha.Sentido != -fase ||
+            ahora - izquierda.Tiempo > VentanaManos || ahora - derecha.Tiempo > VentanaManos)
+            return;
+
+        if (fase != faseActual || ahora - tiempoUltimaPareja > VentanaManos)
+        {
+            faseActual = fase;
+            recorridoIzq = recorridoDer = 0f;
+        }
+        tiempoUltimaPareja = ahora;
+
+        float avanceIzq = fase * deltaIzq;
+        float avanceDer = -fase * deltaDer;
+        recorridoIzq = Mathf.Max(0f, recorridoIzq + avanceIzq);
+        recorridoDer = Mathf.Max(0f, recorridoDer + avanceDer);
+        float minimo = ahora - tiempoUltimoImpulso <= PausaAlInvertir + .10f ? RecorridoConRitmo : RecorridoMinimo;
+        if (Mathf.Min(recorridoIzq, recorridoDer) < minimo || avanceIzq + avanceDer <= 0f) return;
+
+        float rapidez = (Mathf.Abs(izquierda.Velocidad) + Mathf.Abs(derecha.Velocidad)) * .5f;
+        float nivel = Mathf.InverseLerp(umbralBalanceo, Mathf.Max(umbralBalanceo + .01f, balanceoParaCorrer), rapidez);
+        objetivo = Mathf.Lerp(.28f, 1f, nivel);
+        tiempoUltimoImpulso = ahora;
     }
 
     static bool TienePosicion(TrackedPoseDriver pose)
     {
-        if (pose == null || !pose.isActiveAndEnabled)
-            return false;
-
+        if (pose == null || !pose.isActiveAndEnabled) return false;
         var estado = pose.trackingStateInput.action;
         return estado != null && (estado.ReadValue<int>() & (int)InputTrackingState.Position) != 0;
     }
@@ -165,11 +152,26 @@ public sealed class MovimientoConBrazos : MonoBehaviour, IXRInputValueReader<Vec
     void ReiniciarGesto()
     {
         hayMuestra = false;
-        hayRitmo = false;
+        frenteAnterior = Vector3.forward;
+        izquierda = derecha = default;
         faseActual = 0;
-        ultimaFase = 0;
-        recorrido = 0f;
-        objetivo = 0f;
-        intensidad = 0f;
+        recorridoIzq = recorridoDer = objetivo = intensidad = 0f;
+        tiempoUltimoImpulso = float.NegativeInfinity;
+    }
+
+    struct Balanceo
+    {
+        public float Velocidad;
+        public float Tiempo;
+        public int Sentido;
+
+        public void Registrar(float delta, float dt, float suavizado, float umbral, float ahora)
+        {
+            Velocidad = Mathf.Lerp(Velocidad, delta / dt, suavizado);
+            if (Mathf.Abs(Velocidad) < umbral || delta * Velocidad <= 0f) return;
+
+            Sentido = Velocidad > 0f ? 1 : -1;
+            Tiempo = ahora;
+        }
     }
 }

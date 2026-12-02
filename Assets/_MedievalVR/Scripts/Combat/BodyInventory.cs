@@ -11,12 +11,13 @@ namespace MedievalVR.Combat
         [SerializeField] XRGrabInteractable arrowPrefab;
         [SerializeField, Min(1)] int arrowCapacity = 6;
         [SerializeField, Min(0)] int startingArrows = 6;
-        [SerializeField] Vector3 beltOffset = new Vector3(.30f, -.65f, .03f);
+        [SerializeField] Vector3 beltOffset = new Vector3(.35f, -.65f, -.06f);
         [SerializeField] Vector3 bowOffset = new Vector3(-.25f, -.33f, -.28f);
         [SerializeField] Vector3 quiverOffset = new Vector3(.24f, -.23f, -.25f);
 
         PlayerCombatRig rig;
-        EquipmentSocket belt;
+        EquipmentSocket leftBelt;
+        EquipmentSocket rightBelt;
         EquipmentSocket bowMount;
         EquipmentSocket quiver;
 
@@ -34,7 +35,8 @@ namespace MedievalVR.Combat
 
             Arrows = Mathf.Clamp(startingArrows, 0, arrowCapacity);
             var manager = rig.RightHand.interactionManager;
-            belt = CreateSocket("Cinturón", EquipmentKind.BeltWeapon, .17f, manager);
+            leftBelt = CreateSocket("Cinturón izquierdo", EquipmentKind.BeltWeapon, .22f, manager);
+            rightBelt = CreateSocket("Cinturón derecho", EquipmentKind.BeltWeapon, .22f, manager);
             bowMount = CreateSocket("Soporte del arco", EquipmentKind.Bow, .20f, manager);
             quiver = CreateSocket("Carcaj", EquipmentKind.Arrow, .21f, manager);
             quiver.selectEntered.AddListener(StoreArrow);
@@ -51,11 +53,17 @@ namespace MedievalVR.Combat
             Quaternion heading = rig.BodyRotation;
             Quaternion hanging = heading * Quaternion.Euler(0f, 0f, 180f);
             Vector3 head = rig.Head.position;
-            Vector3 waist = head + heading * beltOffset;
+            Vector3 side = Vector3.ProjectOnPlane(rig.Head.right, transform.up);
+            Quaternion beltHeading = side.sqrMagnitude >= .01f
+                ? Quaternion.LookRotation(Vector3.Cross(side, transform.up), transform.up) : heading;
+            Vector3 waist = head + beltHeading * new Vector3(0f, beltOffset.y, beltOffset.z);
             float floorClearance = Vector3.Dot(waist - transform.position, transform.up);
             waist += transform.up * Mathf.Max(0f, .30f - floorClearance);
 
-            belt.transform.SetPositionAndRotation(waist, hanging);
+            Vector3 hipOffset = beltHeading * (Vector3.right * Mathf.Abs(beltOffset.x));
+            Quaternion beltRotation = beltHeading * Quaternion.Euler(0f, 0f, 180f);
+            leftBelt.transform.SetPositionAndRotation(waist - hipOffset, beltRotation);
+            rightBelt.transform.SetPositionAndRotation(waist + hipOffset, beltRotation);
             bowMount.transform.SetPositionAndRotation(head + heading * bowOffset, hanging);
             quiver.transform.SetPositionAndRotation(head + heading * quiverOffset, heading);
             quiver.socketActive = Arrows < arrowCapacity;
@@ -113,7 +121,7 @@ namespace MedievalVR.Combat
             socket.Kind = kind;
             socket.interactionManager = manager;
             socket.showInteractableHoverMeshes = false;
-            socket.recycleDelayTime = .35f;
+            socket.recycleDelayTime = kind == EquipmentKind.BeltWeapon ? .1f : .35f;
             holder.SetActive(true);
             return socket;
         }
