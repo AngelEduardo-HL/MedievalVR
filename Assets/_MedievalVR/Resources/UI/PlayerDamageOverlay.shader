@@ -4,6 +4,7 @@ Shader "MedievalVR/Bordes de daño"
     {
         [MainTexture] _BloodTex("Bordes", 2D) = "white" {}
         _Opacity("Opacidad", Range(0, 1)) = 0
+        _Blackout("Fundido", Range(0, 1)) = 0
     }
 
     SubShader
@@ -31,14 +32,16 @@ Shader "MedievalVR/Bordes de daño"
 
             CBUFFER_START(UnityPerMaterial)
                 half _Opacity;
+                half _Blackout;
             CBUFFER_END
 
             half4 FragBlood(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 half4 blood = SAMPLE_TEXTURE2D(_BloodTex, sampler_BloodTex, input.texcoord);
-                blood.a *= _Opacity;
-                return blood;
+                half bloodAlpha = blood.a * _Opacity * (1 - _Blackout);
+                half alpha = _Blackout + bloodAlpha;
+                return half4(blood.rgb * bloodAlpha / max(alpha, .001h), alpha);
             }
             ENDHLSL
         }

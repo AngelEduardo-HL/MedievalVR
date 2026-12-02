@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -7,6 +8,7 @@ public class GameManager : MonoBehaviour
 
     public int score = 0;
     public TextMeshProUGUI scoreText;
+    public event Action<int> ScoreChanged;
 
     void Awake()
     {
@@ -23,6 +25,7 @@ public class GameManager : MonoBehaviour
     {
         score += points;
         UpdateUI();
+        ScoreChanged?.Invoke(score);
     }
 
     void UpdateUI()
