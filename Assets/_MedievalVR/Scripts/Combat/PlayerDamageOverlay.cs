@@ -10,12 +10,15 @@ namespace MedievalVR.Combat
         [SerializeField, Min(.01f), Tooltip("Duración del fundido.")] float fadeTime = .18f;
 
         static readonly int OpacityId = Shader.PropertyToID("_Opacity");
+        static readonly int BlackoutId = Shader.PropertyToID("_Blackout");
 
         DamageableTarget health;
         Material material;
         float opacity;
+        float blackout;
+        bool damageVisible = true;
 
-        internal Material RenderMaterial => isActiveAndEnabled && opacity > 0f ? material : null;
+        internal Material RenderMaterial => isActiveAndEnabled && (opacity > 0f || blackout > 0f) ? material : null;
 
         void Awake()
         {
@@ -28,9 +31,23 @@ namespace MedievalVR.Combat
             if (health == null || material == null) return;
 
             float remaining = health.CurrentHealth / health.MaximumHealth;
-            float desired = Mathf.InverseLerp(1f, criticalHealth, remaining);
+            float desired = damageVisible ? Mathf.InverseLerp(1f, criticalHealth, remaining) : 0f;
             opacity = Mathf.MoveTowards(opacity, desired, Time.unscaledDeltaTime / fadeTime);
             material.SetFloat(OpacityId, opacity);
+        }
+
+        public void SetBlackout(float value)
+        {
+            blackout = Mathf.Clamp01(value);
+            if (material != null) material.SetFloat(BlackoutId, blackout);
+        }
+
+        public void ShowDamage(bool visible)
+        {
+            damageVisible = visible;
+            if (visible) return;
+            opacity = 0f;
+            if (material != null) material.SetFloat(OpacityId, 0f);
         }
 
         void OnDestroy()
