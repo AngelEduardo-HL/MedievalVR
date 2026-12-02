@@ -40,7 +40,7 @@ public class EnemyDeath : MonoBehaviour
             weapon.UnequipWeapon();
         }
 
-        StartCoroutine(ShowPoints());
+        DamagePopUpGenerator.current.CreatePopUp(transform.position + Vector3.up * 2, scoreValue.ToString(), Color.yellow);
         Destroy(gameObject, 5f);
     }
 
