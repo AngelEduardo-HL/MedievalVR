@@ -1621,7 +1621,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8e7c797f0db8a84abdab5f0f58d27ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Chase
-  speed: 5
+  speed: 0.75
   stopDistance: 2
   separationRadius: 1.2
   separationForce: 2
