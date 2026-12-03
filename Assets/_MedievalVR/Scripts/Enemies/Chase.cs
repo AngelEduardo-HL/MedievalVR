@@ -6,18 +6,55 @@ public class Chase : MonoBehaviour
     [Header("Chase Settings")]
     public float speed = 3.5f;
     public float stopDistance = 1.8f;
-    public float separationRadius = 1.2f; 
+    public float separationRadius = 1.2f;
     public float separationForce = 2f;
 
+    [Header("Attack & Cooldown")]
     [SerializeField, Min(0f), Tooltip("Daño al jugador.")] float attackDamage = 12f;
-    [SerializeField, Range(0f, .99f), Tooltip("Momento del golpe.")] float hitPoint = .45f;
+    [SerializeField, Range(0f, .99f), Tooltip("Momento del golpe en la animación.")] float hitPoint = .45f;
+    [SerializeField, Min(0f), Tooltip("Segundos mínimos entre cada golpe al jugador.")] float attackCooldown = 1.8f;
+
+    [Header("Hit Reaction (Recibir daño)")]
+    [SerializeField] string hitTriggerName = "Hit";
+    [SerializeField, Min(0f), Tooltip("Tiempo que se frena el enemigo al recibir un golpe.")] float hitStunDuration = 0.4f;
+
     static readonly int IsAttacking = Animator.StringToHash("IsAttacking");
     static readonly int AttackState = Animator.StringToHash("Attack");
 
     Transform player;
     PlayerCombatRig playerCombat;
+    DamageableTarget myHealth;
     Animator anim;
+
+    int hitTriggerHash;
     int lastAttackCycle = -1;
+    float lastKnownHealth;
+    float nextAttackTime;
+    float stunUntil;
+
+    void Awake()
+    {
+        anim = GetComponentInChildren<Animator>();
+        myHealth = GetComponentInChildren<DamageableTarget>();
+        hitTriggerHash = Animator.StringToHash(hitTriggerName);
+    }
+
+    void OnEnable()
+    {
+        if (myHealth != null)
+        {
+            lastKnownHealth = myHealth.CurrentHealth;
+            myHealth.HealthChanged += OnHealthChanged;
+        }
+    }
+
+    void OnDisable()
+    {
+        if (myHealth != null)
+        {
+            myHealth.HealthChanged -= OnHealthChanged;
+        }
+    }
 
     void Start()
     {
@@ -27,14 +64,36 @@ public class Chase : MonoBehaviour
             player = playerObj.transform;
             playerCombat = playerObj.GetComponent<PlayerCombatRig>();
         }
+    }
 
-        anim = GetComponentInChildren<Animator>();
+    void OnHealthChanged(DamageableTarget target)
+    {
+        float current = target.CurrentHealth;
+        // Solo reproducimos la reacción si recibió daño (no al curarse o hacer SetHealth) y sigue vivo
+        if (current < lastKnownHealth && !target.IsDead)
+        {
+            if (anim != null && anim.runtimeAnimatorController != null)
+            {
+                anim.SetTrigger(hitTriggerHash);
+            }
+            stunUntil = Time.time + hitStunDuration;
+        }
+        lastKnownHealth = current;
     }
 
     void Update()
     {
         if (player == null) return;
+        if (myHealth != null && myHealth.IsDead) return;
+
         if (playerCombat != null && playerCombat.Health.IsDead)
+        {
+            if (anim != null) anim.SetBool(IsAttacking, false);
+            return;
+        }
+
+        // Si está aturdido por recibir un golpe, pausamos el avance y el ataque
+        if (Time.time < stunUntil)
         {
             if (anim != null) anim.SetBool(IsAttacking, false);
             return;
@@ -68,7 +127,11 @@ public class Chase : MonoBehaviour
     void UpdateAttack(bool inRange)
     {
         if (anim == null || anim.runtimeAnimatorController == null) return;
-        anim.SetBool(IsAttacking, inRange);
+
+        // Solo activa la animación de ataque si está en rango Y ya pasó el cooldown
+        bool canAttackNow = inRange && Time.time >= nextAttackTime;
+        anim.SetBool(IsAttacking, canAttackNow);
+
         if (playerCombat == null) return;
 
         var state = anim.GetCurrentAnimatorStateInfo(0);
@@ -81,6 +144,12 @@ public class Chase : MonoBehaviour
         int cycle = Mathf.FloorToInt(state.normalizedTime - hitPoint);
         if (cycle < 0 || cycle <= lastAttackCycle) return;
         lastAttackCycle = cycle;
-        if (inRange) playerCombat.ReceiveMeleeHit(attackDamage, transform.position);
+
+        if (inRange && Time.time >= nextAttackTime)
+        {
+            playerCombat.ReceiveMeleeHit(attackDamage, transform.position);
+            nextAttackTime = Time.time + attackCooldown; // Reinicia el cooldown tras golpear
+            anim.SetBool(IsAttacking, false); // Vuelve a pose de espera hasta que pase el cooldown
+        }
     }
 }
