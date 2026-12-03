@@ -84,6 +84,9 @@ MonoBehaviour:
   separationForce: 2
   attackDamage: 12
   hitPoint: 0.45
+  attackCooldown: 1.8
+  hitTriggerName: Hit
+  hitStunDuration: 0.4
 --- !u!114 &5326213035964542548
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -168,10 +171,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyWeapon
   weapons:
   - {fileID: 8718327777266248441}
-  - {fileID: 1725168753224916770}
   playerWeapons:
   - {fileID: 1976559896634481396, guid: f68b239999a8e724599998fd0822b4db, type: 3}
-  - {fileID: 2427636723355565586, guid: d2f2d8796c81b88418d64ceaf53cef17, type: 3}
   spawnWeaponPlayer: {fileID: 7800500936061194208}
 --- !u!114 &-8683480731005726322
 MonoBehaviour:
@@ -189,7 +190,7 @@ MonoBehaviour:
   healthText: {fileID: 7432647649282781363}
   healthDrop: {fileID: 6928884200398554929, guid: ff15e6e47b3f5d54394808c0bf17afa5, type: 3}
   scoreValue: 15
-  healthDropChance: 30
+  healthDropChance: 100
 --- !u!114 &4554472400617502656
 MonoBehaviour:
   m_ObjectHideFlags: 0

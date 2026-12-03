@@ -689,6 +689,9 @@ MonoBehaviour:
   separationForce: 2
   attackDamage: 12
   hitPoint: 0.45
+  attackCooldown: 1.8
+  hitTriggerName: Hit
+  hitStunDuration: 0.4
 --- !u!64 &3360714839922187463
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -792,7 +795,7 @@ MonoBehaviour:
   healthText: {fileID: 1541144535299928305}
   healthDrop: {fileID: 6928884200398554929, guid: ff15e6e47b3f5d54394808c0bf17afa5, type: 3}
   scoreValue: 10
-  healthDropChance: 30
+  healthDropChance: 100
 --- !u!114 &4271192082932700599
 MonoBehaviour:
   m_ObjectHideFlags: 0

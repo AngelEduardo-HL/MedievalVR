@@ -1627,6 +1627,9 @@ MonoBehaviour:
   separationForce: 2
   attackDamage: 12
   hitPoint: 0.45
+  attackCooldown: 1.8
+  hitTriggerName: Hit
+  hitStunDuration: 0.4
 --- !u!114 &-983024570938532557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1730,7 +1733,7 @@ MonoBehaviour:
   healthText: {fileID: 5975035241167584655}
   healthDrop: {fileID: 6928884200398554929, guid: ff15e6e47b3f5d54394808c0bf17afa5, type: 3}
   scoreValue: 20
-  healthDropChance: 30
+  healthDropChance: 100
 --- !u!114 &-8838396274124321121
 MonoBehaviour:
   m_ObjectHideFlags: 0

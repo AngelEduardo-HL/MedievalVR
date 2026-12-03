@@ -119,7 +119,7 @@ Animator:
   m_GameObject: {fileID: 632773038087193802}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 03bdf60efbf58224e85bef360355fb1e, type: 3}
-  m_Controller: {fileID: 9100000, guid: 8d12f9d2a26c1554c84322f555f4c13f, type: 2}
+  m_Controller: {fileID: 9100000, guid: 74e9a3668dafed2469598c17e0898e57, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -149,6 +149,9 @@ MonoBehaviour:
   separationForce: 2
   attackDamage: 12
   hitPoint: 0.45
+  attackCooldown: 1.8
+  hitTriggerName: Hit
+  hitStunDuration: 0.4
 --- !u!114 &1868462617363789861
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -232,12 +235,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyWeapon
   weapons:
-  - {fileID: 3248050268686568030}
-  - {fileID: 2243459373835456488}
   - {fileID: 5001297490141848548}
   playerWeapons:
-  - {fileID: 2427636723355565586, guid: d2f2d8796c81b88418d64ceaf53cef17, type: 3}
-  - {fileID: 8491109368870530652, guid: 8729bb462875ac54798ab6f09201d3ca, type: 3}
   - {fileID: 4124436245846001543, guid: c5a7da306856b1b45a61a8905c0c7f2a, type: 3}
   spawnWeaponPlayer: {fileID: 1834931486126454260}
 --- !u!114 &-7120212725003727269
@@ -256,7 +255,7 @@ MonoBehaviour:
   healthText: {fileID: 2625520400355384359}
   healthDrop: {fileID: 6928884200398554929, guid: ff15e6e47b3f5d54394808c0bf17afa5, type: 3}
   scoreValue: 40
-  healthDropChance: 30
+  healthDropChance: 100
 --- !u!114 &-5068599151905387808
 MonoBehaviour:
   m_ObjectHideFlags: 0
