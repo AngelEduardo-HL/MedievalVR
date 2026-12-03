@@ -1402,6 +1402,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Gate (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 2063346513567313187, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6859696535167473432, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
       propertyPath: m_LocalPosition.x
       value: 10.868616
@@ -3132,12 +3136,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveLogic
   arenaDoors: {fileID: 33681475}
   spawner: {fileID: 997485971}
-  spawnInterval: 3
+  spawnInterval: 6
   timeBetweenWaves: 5
   startOnPlay: 0
   playerHealth: {fileID: 181450721}
   roundHealing: 20
-  currentWave: 1
+  currentWave: 5
   enemiesPerWave: 0
   enemiesHealth: 0
   enemiesSpawned: 0
@@ -3268,7 +3272,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2a924dc95dcd7f4680a1fb98e238571, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MedievalVR.Combat.DamageableTarget
-  maximumHealth: 100
+  maximumHealth: 2500
   defaultImpactDamage: 0
   minimumImpactSpeed: 0.5
   sameObjectHitCooldown: 0.25
@@ -3276,7 +3280,7 @@ MonoBehaviour:
   receiveCollisionDamage: 0
   targetRenderer: {fileID: 0}
   hitFlashDuration: 0
-  currentHealth: 100
+  currentHealth: 2500
 --- !u!114 &181450722
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3302,8 +3306,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MedievalVR.Combat.BodyInventory
   arrowPrefab: {fileID: 8160788637779763425, guid: 22477858b7a44594db378d8ad447f36b, type: 3}
-  arrowCapacity: 6
-  startingArrows: 6
+  arrowCapacity: 90
+  startingArrows: 90
   backOffset: {x: 0.36, y: -0.45, z: -0.3}
   bowOffset: {x: -0.25, y: -0.33, z: -0.28}
   quiverOffset: {x: 0.24, y: -0.23, z: -0.25}
@@ -24648,6 +24652,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Gate (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 2063346513567313187, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6859696535167473432, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
       propertyPath: m_LocalPosition.x
       value: -10.717874
@@ -37195,6 +37203,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Gate (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 2063346513567313187, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6859696535167473432, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -39025,6 +39037,10 @@ PrefabInstance:
     - target: {fileID: 2063346513567313187, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
       propertyPath: m_Name
       value: Gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 2063346513567313187, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6859696535167473432, guid: 97bb8cb8b84a69e45b44ad0557e35e06, type: 3}
       propertyPath: m_LocalPosition.x

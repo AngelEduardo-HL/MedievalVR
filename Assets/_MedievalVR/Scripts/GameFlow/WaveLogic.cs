@@ -75,6 +75,7 @@ public class WaveLogic : MonoBehaviour
             if (victory != null) victory.PlayFireworks();
             ArenaManager.Instance?.OnPlayerVictory();
             BattleWon?.Invoke();
+            WaitForSecondsRealtime wait = new WaitForSecondsRealtime(10f);
             return;
         }
 
