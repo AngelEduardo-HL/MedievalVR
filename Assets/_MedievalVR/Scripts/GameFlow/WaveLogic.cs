@@ -7,11 +7,11 @@ public class WaveLogic : MonoBehaviour
 {
     public const int FinalWave = 5;
 
-    public Doors arenaDoors;
     public EnemySpawner spawner;
+    public Doors arenaDoors;
     public float spawnInterval = 3f;
     public float timeBetweenWaves = 5f;
-    [SerializeField] bool startOnPlay = true;
+    [SerializeField] bool startOnPlay = false;
     [SerializeField] DamageableTarget playerHealth;
     [SerializeField, Min(0f), Tooltip("Vida entre rondas.")] float roundHealing = 20f;
 
@@ -34,6 +34,14 @@ public class WaveLogic : MonoBehaviour
     void Start()
     {
         if (startOnPlay) BeginWaves();
+    }
+
+    void Update()
+    {
+        if (currentWave == 5 && enemiesSpawned == 15 && enemiesAlive == 0)
+        {
+            if (victory != null) victory.PlayFireworks();
+        }
     }
 
     void OnEnable()
@@ -72,10 +80,9 @@ public class WaveLogic : MonoBehaviour
         {
             StopWaves();
             if (arenaDoors != null) arenaDoors.CloseDoor();
-            if (victory != null) victory.PlayFireworks();
+            if (victory != null) victory.PlayConfetti();
             ArenaManager.Instance?.OnPlayerVictory();
             BattleWon?.Invoke();
-            WaitForSecondsRealtime wait = new WaitForSecondsRealtime(10f);
             return;
         }
 
@@ -106,11 +113,15 @@ public class WaveLogic : MonoBehaviour
                 return;
         }
 
+
+
         enemiesSpawned = 0;
         enemiesAlive = enemiesPerWave;
         ProgressChanged?.Invoke();
 
+        // Abre las puertas al comenzar la oleada
         if (arenaDoors != null) arenaDoors.OpenDoor();
+
         InvokeRepeating(nameof(SpawnNextEnemy), 1f, spawnInterval);
     }
 
@@ -137,10 +148,11 @@ public class WaveLogic : MonoBehaviour
             target.Died += OnEnemyDied;
         }
 
+        // Cuando sale el último enemigo de esta oleada, espera closeDelay y sube las puertas
         if (enemiesSpawned >= enemiesPerWave)
         {
             CancelInvoke(nameof(SpawnNextEnemy));
-            if (arenaDoors != null) arenaDoors.CloseDoor();
+            if (arenaDoors != null) arenaDoors.CloseDoorDelayed();
         }
     }
 
@@ -179,6 +191,23 @@ public class WaveLogic : MonoBehaviour
         {
             if (enemy != playerHealth && enemy.GetComponent<PlayerCombatRig>() == null)
                 enemy.TakeDamage(enemy.MaximumHealth);
+        }
+    }
+
+
+    [ContextMenu("Hacer Daño a Todos (Prueba Animación)")]
+    void DamageAllEnemies()
+    {
+        foreach (var enemy in FindObjectsByType<DamageableTarget>(FindObjectsSortMode.None))
+        {
+            if (enemy != playerHealth && enemy.GetComponent<PlayerCombatRig>() == null && !enemy.IsDead)
+            {
+                float testDamage = Mathf.Min(5f, enemy.CurrentHealth * 0.25f);
+                if (testDamage > 0.1f)
+                {
+                    enemy.TakeDamage(testDamage);
+                }
+            }
         }
     }
 }

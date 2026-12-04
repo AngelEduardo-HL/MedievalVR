@@ -4,20 +4,32 @@ using UnityEngine;
 public class Doors : MonoBehaviour
 {
     [Header("Configuración de Puertas")]
+    [Tooltip("Arrastra aquí las puertas/rejas que bajarán y subirán")]
     public Transform[] doors;
+
+    [Tooltip("Distancia en metros que bajarán las puertas")]
     public float openDistance = 3.5f;
+
+    [Tooltip("Segundos que tarda en bajar o subir la puerta")]
     public float timeMoving = 2f;
 
-    [Tooltip("Segundos de espera antes de cerrarse para dejar pasar al último enemigo")]
+    [Tooltip("Segundos de espera antes de cerrarse tras salir el último enemigo")]
     public float closeDelay = 2.5f;
 
     private Vector3[] closedPositions;
     private Vector3[] openPositions;
     private Coroutine moveRoutine;
+    private bool initialized;
+    private bool isOpen;
 
     void Awake()
     {
-        if (doors == null || doors.Length == 0) return;
+        InitializePositions();
+    }
+
+    private void InitializePositions()
+    {
+        if (initialized || doors == null || doors.Length == 0) return;
 
         closedPositions = new Vector3[doors.Length];
         openPositions = new Vector3[doors.Length];
@@ -30,21 +42,30 @@ public class Doors : MonoBehaviour
                 openPositions[i] = closedPositions[i] - new Vector3(0f, openDistance, 0f);
             }
         }
+        initialized = true;
     }
 
     public void OpenDoor()
     {
+        InitializePositions();
+        if (isOpen) return;
+        isOpen = true;
         StartMoving(openPositions, 0f);
     }
 
     public void CloseDoor()
     {
+        InitializePositions();
+        if (!isOpen) return;
+        isOpen = false;
         StartMoving(closedPositions, 0f);
     }
 
-    // Nuevo: cierra la puerta esperando el closeDelay configurado en el Inspector
     public void CloseDoorDelayed()
     {
+        InitializePositions();
+        if (!isOpen) return;
+        isOpen = false;
         StartMoving(closedPositions, closeDelay);
     }
 

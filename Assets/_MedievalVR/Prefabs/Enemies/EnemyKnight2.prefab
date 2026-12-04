@@ -786,6 +786,7 @@ Transform:
   m_LocalScale: {x: 1.12, y: 1.12, z: 1.12}
   m_ConstrainProportionsScale: 1
   m_Children:
+  - {fileID: 2500741783951735001}
   - {fileID: 6399517095357003453}
   - {fileID: 2091406537142646071}
   - {fileID: 1626622977741330567}
@@ -831,6 +832,7 @@ MonoBehaviour:
   stopDistance: 2
   separationRadius: 1.2
   separationForce: 2
+  strafeSpeed: 1.6
   attackDamage: 12
   hitPoint: 0.45
   attackCooldown: 1.8
@@ -937,9 +939,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDeath
   scorePoints: {fileID: 6473805050611884742}
   healthText: {fileID: 2350407036377694253}
-  healthDrop: {fileID: 6928884200398554929, guid: ff15e6e47b3f5d54394808c0bf17afa5, type: 3}
+  healthDrop: {fileID: 339021801771920001, guid: 0c34579aa7354a298edcd88cb4311f57, type: 3}
   scoreValue: 25
-  healthDropChance: 100
+  healthDropChance: 70
 --- !u!114 &594518856059097887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1306,6 +1308,37 @@ Transform:
   m_Children:
   - {fileID: 7860260333872718481}
   m_Father: {fileID: 24262955479493865}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4666842894194450473
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2500741783951735001}
+  m_Layer: 0
+  m_Name: PositionDropHealth
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2500741783951735001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4666842894194450473}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.111, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1995412497472610062}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4759416291195064471
 GameObject:
