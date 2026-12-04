@@ -7,6 +7,8 @@ public class EnemyDeath : MonoBehaviour
     public GameObject scorePoints;
     public GameObject healthText;
     public GameObject healthDrop;
+
+
     public int scoreValue = 10;
 
     [SerializeField, Range(0, 100)] int healthDropChance = 100;
@@ -40,17 +42,12 @@ public class EnemyDeath : MonoBehaviour
             weapon.UnequipWeapon();
         }
 
+        DropHealth();
+
         DamagePopUpGenerator.current.CreatePopUp(transform.position + Vector3.up * 2, scoreValue.ToString(), Color.yellow);
         Destroy(gameObject, 5f);
     }
 
-    IEnumerator ShowPoints()
-    {
-        if (scorePoints != null) scorePoints.SetActive(true);
-        yield return new WaitForSeconds(2f);
-        if (scorePoints != null) scorePoints.SetActive(false);
-        DropHealth();
-    }
 
     public void DropHealth()
     {
